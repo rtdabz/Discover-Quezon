@@ -1,0 +1,30 @@
+// PhilAtlas reference points (longitude, latitude), not administrative boundaries.
+// Each local WebP covers 4 km × 2 km of the Sentinel-2 L2A true-color raster
+// centered on the nearest 10 m pixel in UTM zone 51N (EPSG:32651).
+export const satelliteCenters = {
+  "butong": [125.0784, 7.7763],
+  "c-handumanan": [125.0771, 7.632],
+  "cawayan": [125.1753, 7.6994],
+  "cebole": [125.0993, 7.6616],
+  "delapa": [125.1287, 7.6707],
+  "dumalama": [125.1445, 7.7606],
+  "kiburiao": [125.0936, 7.6443],
+  "kipaypayon": [125.148, 7.7664],
+  "libertad": [125.1183, 7.719],
+  "lumintao": [125.1449, 7.7922],
+  "magsaysay": [125.1655, 7.7617],
+  "mahayag": [125.1374, 7.7336],
+  "manuto": [125.0887, 7.7],
+  "merangeran": [125.1121, 7.748],
+  "mibantang": [125.1096, 7.6692],
+  "minongan": [125.1384, 7.7146],
+  "minsalirak": [125.0689, 7.7067],
+  "minsamongan": [125.0729, 7.6546],
+  "paitan": [125.1247, 7.8055],
+  "pinilayan": [125.1128, 7.6537],
+  "puntian": [125.1157, 7.6094],
+  "salawagan": [125.1129, 7.7014],
+  "san-isidro": [125.0644, 7.6914],
+  "santa-filomena": [125.1889, 7.7222],
+  "sta-cruz": [125.1225, 7.6402],
+} as const;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Bus, ChevronRight, GraduationCap, HeartPulse, Sprout } from "lucide-react";
 import { BarangaySearch } from "@/components/sections/barangay-search";
 import { VerificationBadge } from "@/components/cards/verification-badge";
-import { barangaysData } from "@/data/barangays";
+import { barangayCensusUrl, barangaysData } from "@/data/barangays";
 import { communityServicesData } from "@/data/editorial";
 import { cultureArchiveStories } from "@/data/culture-archive-stories";
 import { destinationsData } from "@/data/destinations";
@@ -33,7 +33,7 @@ export default function CommunityPage() {
   const barangays = barangaysData
     .filter((place) => place.publicationStatus === "PUBLISHED")
     .sort((a, b) => a.name.localeCompare(b.name, "en"))
-    .map(({ name, slug, classification, summary, verificationStatus, population2024 }) => {
+    .map(({ name, slug, classification, summary, verificationStatus, population2024, sourceReference }) => {
       const story = cultureArchiveStories.find((item) =>
         item.slug === localStories[name] && item.publicationStatus === "PUBLISHED",
       );
@@ -41,7 +41,7 @@ export default function CommunityPage() {
         item.barangayName === name && item.publicationStatus === "PUBLISHED",
       );
       return {
-        name, slug, classification, summary, verificationStatus, population2024,
+        name, slug, classification, summary, verificationStatus, population2024, sourceReference,
         story: story && {
           title: story.title, slug: story.slug, imageUrl: story.imageUrl, credit: story.imageCredit,
         },
@@ -93,7 +93,7 @@ export default function CommunityPage() {
       <section id="barangays" className={styles.section}>
         <p className={styles.label}>Philippine Statistics Authority roster</p>
         <h2>Barangay directory</h2>
-        <BarangaySearch barangays={barangays} />
+        <BarangaySearch barangays={barangays} censusUrl={barangayCensusUrl} />
       </section>
 
       <div className={styles.services}>

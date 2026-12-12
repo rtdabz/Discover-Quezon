@@ -6,10 +6,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight, MapPin, Search } from "lucide-react";
 import { DestinationCredit } from "@/components/cards/destination-credit";
 import { VerificationBadge } from "@/components/cards/verification-badge";
+import { satelliteCenters } from "@/data/barangay-satellite";
 import { destinationShowcaseMedia } from "@/data/destination-showcase-media";
 import type { ArticleRecord, BarangayRecord, DestinationRecord } from "@/types/content";
 
-type Profile = Pick<BarangayRecord, "slug" | "name" | "summary" | "classification" | "population2024" | "verificationStatus"> & {
+type Profile = Pick<BarangayRecord, "slug" | "name" | "summary" | "classification" | "population2024" | "verificationStatus" | "sourceReference"> & {
   story?: Pick<ArticleRecord, "slug" | "title" | "imageUrl"> & { credit: ArticleRecord["imageCredit"] };
   destination?: Pick<DestinationRecord, "slug" | "name" | "isResearchCandidate">;
 };
@@ -21,7 +22,28 @@ function subscribeToHash(onChange: () => void) {
 
 function LocalFeature({ place }: { place: Profile }) {
   const { story, destination } = place;
-  if (!story && !destination) return null;
+  if (!story && !destination) {
+    if (!Object.hasOwn(satelliteCenters, place.slug)) return null;
+    return (
+      <figure>
+        <Image
+          src={`/images/barangays/${place.slug}.webp`}
+          alt={`Satellite view of the area around ${place.name}, Quezon, Bukidnon`}
+          width={400}
+          height={200}
+          unoptimized
+          className="w-full rounded-xl"
+        />
+        <figcaption className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Satellite view around {place.name} · 23 March 2026
+          <a className="block underline underline-offset-2"
+            href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_51NYJ_20260323_0_L2A">
+            Contains modified Copernicus Sentinel data 2026
+          </a>
+        </figcaption>
+      </figure>
+    );
+  }
   const photo = destination && destinationShowcaseMedia[destination.slug]?.photo;
   const src = story?.imageUrl ?? photo?.src;
   const credit = story?.credit;
@@ -63,7 +85,7 @@ function LocalFeature({ place }: { place: Profile }) {
   );
 }
 
-export function BarangaySearch({ barangays }: { barangays: Profile[] }) {
+export function BarangaySearch({ barangays, censusUrl }: { barangays: Profile[]; censusUrl: string }) {
   const [query, setQuery] = useState("");
   const profile = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -134,6 +156,12 @@ export function BarangaySearch({ barangays }: { barangays: Profile[] }) {
               <div><dt className="text-xs text-muted-foreground">Classification</dt><dd>{selected.classification}</dd></div>
               <div><dt className="text-xs text-muted-foreground">2024 population</dt><dd>{selected.population2024?.toLocaleString("en-PH") ?? "Unverified"}</dd></div>
             </dl>
+            <p className="mb-5 text-xs leading-relaxed text-muted-foreground">
+              Sources{" "}
+              <a href={censusUrl} className="text-primary underline underline-offset-2">PSA classification and 2024 census</a>
+              {" · "}
+              <a href={selected.sourceReference} className="text-primary underline underline-offset-2">PhilAtlas profile for {selected.name}</a>
+            </p>
             <Link href="/contact" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
               Suggest an update <ArrowRight className="size-4" />
             </Link>
