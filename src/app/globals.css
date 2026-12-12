@@ -139,6 +139,18 @@ body {
   fill: var(--accent-civic);
 }
 
+/* Reveal the server-rendered photo if the video takes a moment to start. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo-fallback {
+    animation: reveal-hero-photo 300ms ease-out 2500ms backwards;
+  }
+}
+
+@keyframes reveal-hero-photo {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+
 /* Page entrances keep the server-rendered content legible before hydration. */
 @keyframes content-rise {
   from { opacity: .65; translate: 0 14px; }

@@ -86,7 +86,6 @@ function ParkFilm({ active, onStart, onFailure }: {
               setPlaying(true);
               onStart();
             }
-            if (data === 0 || data === 2) setPlaying(false);
           },
           onError: () => { if (!disposed) onFailure(); },
           onAutoplayBlocked: () => { if (!disposed) onFailure(); },
@@ -124,7 +123,7 @@ function ParkFilm({ active, onStart, onFailure }: {
 
 export function CinematicHero({ hasVideo }: { hasVideo: boolean }) {
   const prefersReducedMotion = useReducedMotion();
-  const [status, setStatus] = useState<"loading" | "started" | "slow" | "failed">("loading");
+  const [status, setStatus] = useState<"loading" | "started" | "failed">("loading");
   const onStart = useCallback(() => setStatus("started"), []);
   const onFailure = useCallback(() => setStatus("failed"), []);
 
@@ -134,15 +133,8 @@ export function CinematicHero({ hasVideo }: { hasVideo: boolean }) {
   const pageVisible = usePageVisible();
   const active = inView && pageVisible && !prefersReducedMotion;
   const tryVideo = !prefersReducedMotion && status !== "failed";
-  const showPhoto = !tryVideo || status === "slow";
+  const fallbackClass = tryVideo ? "hero-photo-fallback" : undefined;
   const showVideo = hasVideo && tryVideo;
-
-  // Let a slow connection recover without leaving the hero empty indefinitely.
-  useEffect(() => {
-    if (!active || status !== "loading") return;
-    const timeout = window.setTimeout(() => setStatus("slow"), 8000);
-    return () => window.clearTimeout(timeout);
-  }, [active, status]);
 
   useEffect(() => {
     const element = video.current;
@@ -163,16 +155,13 @@ export function CinematicHero({ hasVideo }: { hasVideo: boolean }) {
       className="relative flex min-h-[80svh] w-full flex-col items-center justify-center overflow-hidden border-b border-border bg-primary sm:min-h-[84svh]"
     >
       <div className="absolute inset-0 z-0 overflow-hidden bg-[radial-gradient(ellipse_at_65%_15%,#678669,#214c42_55%,#102d29)]">
-        {showPhoto && (
-          <Image
-            src={siteConfig.heroMedia.posterSrc}
-            alt={siteConfig.heroMedia.posterAlt}
-            fill
-            loading="eager"
-            sizes="100vw"
-            className="object-cover"
-          />
-        )}
+        <Image
+          src={siteConfig.heroMedia.posterSrc}
+          alt=""
+          fill
+          loading="eager"
+          className={`object-cover ${fallbackClass ?? ""}`}
+        />
         {!hasVideo && tryVideo && (
           <ParkFilm active={active} onStart={onStart} onFailure={onFailure} />
         )}
@@ -260,8 +249,8 @@ export function CinematicHero({ hasVideo }: { hasVideo: boolean }) {
         </div>
       </div>
 
-      {showPhoto && photographer && (
-        <p className="absolute right-5 bottom-5 left-5 text-center text-[11px] text-on-media-muted sm:right-8 sm:left-auto">
+      {status !== "started" && photographer && (
+        <p className={`absolute right-5 bottom-5 left-5 text-center text-[11px] text-on-media-muted sm:right-8 sm:left-auto ${fallbackClass ?? ""}`}>
           Overview Park · <a className="underline" href={photographer.sourceUrl}>{photographer.author}</a>
           {" · "}<a className="underline" href={showcasePhotoLicense}>CC BY-SA 4.0</a> · Cropped
         </p>

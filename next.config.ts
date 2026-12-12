@@ -4,13 +4,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    dangerouslyAllowSVG: true,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-    ],
+    // The bundled photos are already compressed for direct delivery.
+    unoptimized: true,
   },
   turbopack: {
     rules: {
