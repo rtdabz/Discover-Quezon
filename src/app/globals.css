@@ -1,26 +1,243 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Brand, surfaces, and interaction */
+  --primary: #173B32;
+  --primary-hover: #122F28;
+  --primary-foreground: var(--surface);
+  --secondary: #45624F;
+  --secondary-hover: #354E3E;
+  --secondary-foreground: var(--surface);
+  --secondary-surface: #EAF0EA;
+  --background: #FAF8F3;
+  --surface: #FFFFFF;
+  --surface-subtle: #F5F0E6;
+  --surface-hover: #EDE7DA;
+  --foreground: #242A27;
+  --muted-foreground: #58645C;
+  --border: #E6E4DC;
+  --border-strong: #D9D6CC;
+  --input: #858D83;
+  --ring: var(--primary);
+
+  /* Editorial accents */
+  --accent-heritage: #60467A;
+  --heritage-surface: #F3EDF9;
+  --accent-civic: #2D5877;
+  --accent-celebration: #765310;
+  --accent-announcement: #853747;
+
+  /* Functional states */
+  --success: #236345;
+  --success-surface: #E8F5ED;
+  --success-border: #B9D8C7;
+  --warning: #714512;
+  --warning-surface: #FFF3DE;
+  --warning-border: #E6CD9C;
+  --information: #225469;
+  --information-surface: #EAF4F8;
+  --information-border: #BED8E3;
+  --error: #A12D24;
+  --error-hover: #82241D;
+  --error-surface: #FCEDEB;
+  --error-border: #EDC3BD;
+
+  /* Text, controls, and overlays on dark or photographic surfaces */
+  --media-scrim: #102B24;
+  --media-deep: #0B211B;
+  --on-media: var(--surface);
+  --on-media-muted: var(--surface-subtle);
+  --on-media-accent: #F4D69D;
+  --radius: 0.5rem;
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-surface: var(--secondary-surface);
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-accent-heritage: var(--accent-heritage);
+  --color-heritage-surface: var(--heritage-surface);
+  --color-accent-civic: var(--accent-civic);
+  --color-accent-celebration: var(--accent-celebration);
+  --color-accent-announcement: var(--accent-announcement);
+
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-border: var(--warning-border);
+  --color-information: var(--information);
+  --color-information-surface: var(--information-surface);
+  --color-information-border: var(--information-border);
+  --color-error: var(--error);
+  --color-error-hover: var(--error-hover);
+  --color-error-surface: var(--error-surface);
+  --color-error-border: var(--error-border);
+
+  --color-media-scrim: var(--media-scrim);
+  --color-media-deep: var(--media-deep);
+  --color-on-media: var(--on-media);
+  --color-on-media-muted: var(--on-media-muted);
+  --color-on-media-accent: var(--on-media-accent);
+
+  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--focus-color, var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Leaflet map container baseline */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.leaflet-container .quezon-map-marker {
+  stroke: var(--primary);
+  fill: var(--accent-civic);
+}
+
+/* Page entrances keep the server-rendered content legible before hydration. */
+@keyframes content-rise {
+  from { opacity: .65; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes photo-settle {
+  from { scale: 1.055; }
+  to { scale: 1; }
+}
+
+@keyframes control-select {
+  50% { scale: 1.035; }
+}
+
+@keyframes dialog-enter {
+  from { opacity: .3; translate: 0 12px; scale: .98; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .module-motion {
+    overflow-x: clip;
+    --enter-ease: cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .module-motion h1,
+  .module-motion h1 + p,
+  .module-motion header nav,
+  .module-motion header h1 + p + div,
+  .module-motion form,
+  .module-motion table,
+  .module-motion > div > .grid > a {
+    animation: content-rise .55s var(--enter-ease) backwards;
+  }
+
+  .module-motion h1 { animation-delay: 70ms; }
+  .module-motion h1 + p { animation-delay: 140ms; }
+  .module-motion header h1 + p + div,
+  .module-motion form { animation-delay: 200ms; }
+
+  .module-motion header img,
+  .module-motion > article figure img {
+    animation: photo-settle 1.35s var(--enter-ease);
+  }
+
+  .module-motion :is(article, section > figure, aside, section > h2, details[open] > :not(summary)),
+  .module-motion form :is([role="status"], [role="alert"]) {
+    animation: content-rise .45s var(--enter-ease) backwards;
+  }
+
+  /* Follow the viewport only during entry, so content stays still while reading. */
+  @supports (animation-timeline: view()) {
+    .module-motion :is(section > figure, section > h2, section article, aside) {
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+      animation-duration: auto;
+    }
+
+    .module-motion section article:nth-child(even) {
+      animation-range-end: entry 48%;
+    }
+  }
+
+  .module-motion :is(button[aria-pressed="true"], a[aria-current="true"]),
+  nav a[aria-current="location"] {
+    animation: control-select .28s ease-out;
+  }
+
+  .module-motion :where(input, textarea, select) {
+    transition: box-shadow .2s ease, border-color .2s ease;
+  }
+
+  :where(main, nav, footer) :is(a, button, summary) > svg {
+    transition: translate .22s ease, rotate .22s ease;
+  }
+
+  @media (hover: hover) {
+    :where(main, nav, footer) :is(a, button):hover > .lucide-arrow-up-right {
+      translate: 2px -2px;
+    }
+
+    :where(main, nav, footer) a:hover > :is(.lucide-arrow-right, .lucide-chevron-right) {
+      translate: 3px 0;
+    }
+
+    .module-motion article:has(a[href^="/stories/"], a[href^="/explore/"], details) {
+      transition: translate .25s ease, box-shadow .25s ease;
+    }
+
+    .module-motion article:has(a[href^="/stories/"], a[href^="/explore/"], details):hover {
+      translate: 0 -3px;
+    }
+  }
+
+  main dialog[open] {
+    animation: dialog-enter .25s ease-out;
+  }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }

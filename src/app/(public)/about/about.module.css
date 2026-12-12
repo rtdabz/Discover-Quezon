@@ -1,0 +1,100 @@
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, rgb(7 28 23 / 90%), transparent 50%),
+    linear-gradient(105deg, rgb(7 28 23 / 85%), rgb(7 28 23 / 54%) 46%, transparent 94%);
+}
+
+.jump, .links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.jump svg, .links svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.jump:hover, .links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.facts, .chapter {
+  display: grid;
+  align-items: center;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+.facts {
+  grid-template-columns: 1fr .8fr .8fr 1.4fr;
+  padding-block: 2.25rem;
+}
+
+.facts > div + div {
+  border-left: 1px solid rgb(255 255 255 / 22%);
+  padding-left: clamp(1.5rem, 4vw, 4rem);
+}
+
+.facts dt, .eyebrow {
+  font-size: .75rem;
+  letter-spacing: .12em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.facts dt { color: var(--on-media-accent); }
+.facts dd {
+  margin-top: .5rem;
+  font: 600 clamp(1.5rem, 2.6vw, 2.4rem)/1.1 var(--font-newsreader), serif;
+}
+
+.chapter {
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  scroll-margin-top: 6rem;
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+
+.eyebrow { color: var(--secondary); }
+.chapter h2 {
+  color: var(--primary);
+  margin-top: 1rem;
+  font: 600 clamp(2rem, 3.5vw, 3.25rem)/1.1 var(--font-newsreader), serif;
+  text-wrap: balance;
+}
+
+.chapter h2 ~ p {
+  color: var(--muted-foreground);
+  margin-top: 1rem;
+  line-height: 1.75;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  margin-top: 1.75rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.valley {
+  background: linear-gradient(110deg, #e2ecdf, #f3f4e9 60%, #ede3cf);
+}
+
+@media (max-width: 48rem) {
+  .shade { background: linear-gradient(130deg, rgb(7 28 23 / 76%), rgb(7 28 23 / 42%) 60%, rgb(7 28 23 / 85%)); }
+  .facts, .chapter { padding-inline: 1.25rem; }
+  .facts { grid-template-columns: 1fr 1fr; row-gap: 1.75rem; align-items: start; }
+  .facts dt { font-size: .65rem; letter-spacing: .06em; }
+  .facts > div:nth-child(odd) { border: 0; padding: 0; }
+  .chapter { grid-template-columns: 1fr; }
+  .chapter figure { order: 1; }
+}

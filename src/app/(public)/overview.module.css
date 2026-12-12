@@ -1,0 +1,95 @@
+.overview {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(115deg, #faf6ec, #fffefa 55%, #e5eee3);
+}
+
+/* Fade the contour lines toward the copy. */
+.overview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(ellipse 35rem 21rem at 0 100%, transparent 0 12px, #517359 12.5px 13px, transparent 13.5px 16px),
+    repeating-radial-gradient(ellipse 38rem 42rem at 100% 0, transparent 0 15px, #517359 15.5px 16px, transparent 16.5px 19px);
+  background-size: 50% 100%;
+  background-position: left, right;
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(100deg, #0003, transparent 23%, transparent 65%, #0004);
+}
+
+.terrain {
+  position: relative;
+  isolation: isolate;
+  background: var(--primary);
+  color: var(--on-media);
+}
+
+.terrain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, rgb(7 32 25 / 91%), rgb(7 32 25 / 48%) 70%, rgb(7 32 25 / 72%)),
+    linear-gradient(transparent 45%, rgb(7 32 25 / 65%));
+}
+
+.category {
+  background: linear-gradient(140deg, rgb(40 73 60 / 80%), rgb(9 35 29 / 78%));
+  backdrop-filter: blur(8px);
+}
+
+.category:hover {
+  background: var(--primary);
+  border-color: var(--on-media-accent);
+}
+
+.culture {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 48%, #fffdf7 20%, #f7efdf 78%, #eedfc7);
+}
+
+.culture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --thread: rgb(146 85 41 / 15%);
+  background:
+    repeating-linear-gradient(45deg, var(--thread) 0 1px, transparent 1px 5px, var(--thread) 5px 6px, transparent 6px 20px),
+    repeating-linear-gradient(-45deg, var(--thread) 0 1px, transparent 1px 5px, var(--thread) 5px 6px, transparent 6px 20px);
+  mask-image: linear-gradient(90deg, black, transparent 15%, transparent 85%, black);
+}
+
+.journal {
+  background: linear-gradient(#fffcf6 30%, #f3f5ed);
+}
+
+.directory {
+  padding: 2.5rem max(1.25rem, calc(50vw - 38rem));
+  background: radial-gradient(ellipse at top right, #30594a, transparent 75%), var(--primary);
+}
+
+@media (min-width: 64rem) {
+  .directory {
+    padding: 4rem max(2rem, calc(50vw - 38rem)) 4rem clamp(2.5rem, 5vw, 5rem);
+  }
+}
+
+.visit {
+  background: linear-gradient(90deg, #f5f0e6e8, #f5f0e680),
+    url("/images/community-highlands.svg") center 66% / cover;
+}
+
+@media (max-width: 48rem) {
+  .culture::before {
+    opacity: .48;
+  }
+
+  .terrain::before {
+    background: linear-gradient(rgb(7 32 25 / 80%), rgb(7 32 25 / 48%), rgb(7 32 25 / 88%));
+  }
+}

@@ -1,0 +1,36 @@
+export const siteConfig = {
+  name: "Discover Quezon",
+  tagline: "Experience the beauty. Discover the community.",
+  municipality: "Municipality of Quezon",
+  province: "Bukidnon",
+  region: "Northern Mindanao (Region X)",
+  country: "Philippines",
+  psa2024Population: 114521,
+  psa2024ReferenceYear: 2024,
+  barangayCount: 31,
+  disclaimer:
+    "Discover Quezon is an independent community and tourism information platform. It is not an official municipal government website and does not represent or imply official government endorsement.",
+  navigation: [
+    { label: "About", href: "/about" },
+    { label: "Explore", href: "/explore" },
+    { label: "Culture", href: "/culture" },
+    { label: "Discover Local", href: "/discover-local" },
+    { label: "Community", href: "/community" },
+    { label: "Events", href: "/events" },
+    { label: "Stories", href: "/stories" },
+    { label: "Maps", href: "/maps" },
+    { label: "Contact", href: "/contact" },
+  ],
+  mapCenter: {
+    lat: 7.7306,
+    lng: 125.0989,
+    zoom: 12,
+    note: "Approximate municipal center reference for OpenStreetMap display; individual site coordinates require field verification.",
+  },
+  heroMedia: {
+    overviewVideoId: "EeerZE2Ah2k",
+    videoSrc: "/videos/quezon-hero.mp4",
+    posterSrc: "/images/showcase-overview-park.webp",
+    posterAlt: "Highlands seen from Overview Park in Quezon, Bukidnon",
+  },
+} as const;

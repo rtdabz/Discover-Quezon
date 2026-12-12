@@ -1,0 +1,87 @@
+.viewport {
+  container-type: inline-size;
+  overflow: clip;
+  overflow-anchor: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.track {
+  position: relative;
+  height: clamp(17rem, 35cqi, 28rem);
+  margin-block: 0.5rem 1.5rem;
+}
+
+.panel {
+  --shift: 0cqi;
+  --angle: 0deg;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52%;
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--media-deep);
+  box-shadow: 0 10px 22px -10px rgb(11 33 27 / 45%);
+  transform: translate(-50%, -50%) translateX(calc(var(--side) * var(--shift)))
+    perspective(56rem) rotateY(calc(var(--side) * var(--angle)));
+  transition: transform 520ms, width 520ms, height 520ms, opacity 300ms;
+  transition-timing-function: cubic-bezier(.22,.68,.25,1);
+}
+
+.panel[data-depth="1"] {
+  --shift: 33cqi;
+  --angle: 23deg;
+  width: 23%;
+  height: 85%;
+}
+
+.panel[data-depth="2"] {
+  --shift: 43cqi;
+  --angle: 31deg;
+  width: 16%;
+  height: 70%;
+}
+
+.panel[data-depth="3"] {
+  --shift: 51cqi;
+  --angle: 36deg;
+  width: 12%;
+  height: 60%;
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.panel img { transition: opacity 300ms; }
+.panel[data-depth="1"] img { opacity: .78; }
+.panel[data-depth="2"] img { opacity: .58; }
+.panel:hover img { opacity: 1; }
+
+.control {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.control:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@container (width < 46rem) {
+  .panel[data-depth="0"] { width: 74%; }
+  .panel[data-depth="1"] { --shift: 41cqi; width: 19%; }
+  .panel[data-depth="2"] { opacity: 0; pointer-events: none; }
+  .track { height: clamp(16rem, 74cqi, 22rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel img { transition: none; }
+}

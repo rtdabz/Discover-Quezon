@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Discover Quezon</title>
+  <rect width="64" height="64" rx="16" fill="#173B32"/>
+  <path fill="#FFF9EB" fill-rule="evenodd" d="M30 8C17 8 8 17 8 30s9 22 22 22 22-9 22-22S43 8 30 8Zm1 39c-8 0-13-8-13-19 0-9 4-15 11-15 8 0 13 8 13 19 0 9-4 15-11 15Z"/>
+  <path fill="#F4D69D" d="M26 36c12-4 19 13 32 13-1 5-5 8-10 8-10 0-14-15-22-18Z"/>
+</svg>
