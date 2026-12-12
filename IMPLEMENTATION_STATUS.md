@@ -7,8 +7,13 @@
 - **Milestone 4 (Public Pages):** `/about`, `/explore`, `/explore/[slug]`, `/culture`, `/discover-local`, `/community`, `/events`, `/stories`, `/stories/[slug]`, `/maps` (Leaflet + OpenStreetMap), and `/contact` (backed by `/api/contact`).
 - **Milestone 5 (CMS & Database Foundation):** Prisma MySQL schema (`prisma/schema.prisma`), seed script (`prisma/seed.ts`), Auth.js (`next-auth`) credentials authentication, role-based permission helpers (`ADMINISTRATOR` / `EDITOR`), `/admin/login`, and protected `/admin` Modern SaaS dashboard & module views.
 
+## CMS portal
+- The dashboard, six editorial collections and review queue use MySQL records. The public site continues to use curated files in `src/data`. CMS approval does not modify those files.
+- Editors can flag factual issues and submit drafts or revisions. Administrators can verify facts, request revisions and approve verified submissions. Demonstration entries and research candidates are excluded from verification and approval. Each decision requires a note and writes a review and activity log in one transaction.
+- The media library and taxonomy are read-only. Administrators also have read-only access to accounts, the latest 100 activity entries and contact submissions, and the site name and PSA census settings.
+- For production sign-in, configure the trusted application origin in `AUTH_URL`. Use the migration and initial setup steps in README.md. Seeding an existing database can overwrite editorial fields and statuses.
+
 ## Pending / Environment-Dependent Work
-- Connect a live MySQL instance, set `DATABASE_URL` and `AUTH_SECRET` in `.env`, run `npx prisma migrate dev`, and execute `npm run db:seed`.
-- Wire full interactive CRUD mutations in `/admin/[module]` to Prisma server actions once MySQL is provisioned.
+- Add content authoring and administrative mutations beyond review decisions. Plan public delivery separately from CMS approval.
 - Configure Cloudinary upload widget/signed upload endpoint for `/admin/media`.
 - Field-verify coordinates, fees, hours, and contacts for the 9 destination research candidates and local business listings.

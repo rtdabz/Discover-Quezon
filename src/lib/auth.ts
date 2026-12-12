@@ -5,8 +5,19 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { UserRole } from "@/types/content";
 
+const loginAliases = new Map<string, { email: string; role: UserRole }>([
+  ["admin", {
+    email: process.env.SEED_ADMIN_EMAIL ?? "admin@discoverquezon.local",
+    role: "ADMINISTRATOR",
+  }],
+  ["editor", {
+    email: process.env.SEED_EDITOR_EMAIL ?? "editor@discoverquezon.local",
+    role: "EDITOR",
+  }],
+]);
+
 const credentialsSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().toLowerCase().pipe(z.union([z.enum(["admin", "editor"]), z.email()])),
   password: z.string().min(8),
 });
 
@@ -19,7 +30,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       name: "CMS Credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Username or email", type: "text" },
         password: { label: "Password", type: "password" },
       },
       async authorize(rawCredentials) {
@@ -31,11 +42,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         try {
+          const alias = loginAliases.get(parsed.data.email);
           const user = await prisma.user.findUnique({
-            where: { email: parsed.data.email.toLowerCase() },
+            where: { email: alias?.email ?? parsed.data.email },
           });
 
-          if (!user || !user.isActive) {
+          if (!user?.isActive || (alias && user.role !== alias.role)) {
             return null;
           }
 

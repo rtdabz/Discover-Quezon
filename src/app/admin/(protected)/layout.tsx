@@ -1,16 +1,12 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireCmsUser } from "@/lib/cms-user";
 import { AdminShell } from "@/components/admin/admin-shell";
 
+// Access can redirect before the protected shell renders.
+export const instant = false;
+
 async function ProtectedShell({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-
-  if (!session?.user) {
-    redirect("/admin/login");
-  }
-
-  return <AdminShell user={session.user}>{children}</AdminShell>;
+  return <AdminShell user={await requireCmsUser()}>{children}</AdminShell>;
 }
 
 export default function AdminProtectedLayout({
@@ -21,9 +17,9 @@ export default function AdminProtectedLayout({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-surface-subtle text-sm text-muted-foreground">
-          Verifying CMS session...
-        </div>
+        <p role="status" className="m-auto p-8">
+          Checking access…
+        </p>
       }
     >
       <ProtectedShell>{children}</ProtectedShell>

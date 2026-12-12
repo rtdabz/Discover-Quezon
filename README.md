@@ -49,3 +49,15 @@ Discover Quezon is an independent community and tourism information platform for
    npm run lint
    npm run build
    ```
+
+## Editor sign-in on Vercel
+
+Set `AUTH_SECRET` and `DATABASE_URL` in the Vercel environment that serves `/admin/login`. Use a generated secret and a MySQL connection string that the deployment can reach. Redeploy after changing either variable. `vercel.json` runs Prisma Client generation before the Next.js build on Vercel.
+
+Apply the checked-in migrations to that MySQL database with `npx prisma migrate deploy`. The editor must have an active account in the same database. If you use `npm run db:seed` to initialize a new database, supply your own `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_EDITOR_EMAIL`, and `SEED_EDITOR_PASSWORD` before running it.
+
+## Contact form on Vercel
+
+Set `RESEND_API_KEY` in the target Vercel environment and redeploy. The form emails the portfolio Gmail inbox directly through Resend, with the submitter as Reply-To. It accepts one optional JPG, PNG or WebP photo up to 4 MB and strips metadata before attaching a JPEG.
+
+The default Resend test sender works only when the recipient owns the Resend account. Set `CONTACT_FROM_EMAIL` to a verified sender for other recipients. Override the destination with `CONTACT_EMAIL`. Keep all three variables server-side.

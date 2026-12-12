@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -15,7 +14,8 @@ import {
   FileText,
   FolderTree,
   HeartHandshake,
-  Image as ImageIcon,
+  Image,
+  Inbox,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -23,184 +23,163 @@ import {
   Settings,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { sections, restricted, isSection, type Section } from "@/config/cms";
 import type { UserRole } from "@/types/content";
-import { Badge } from "@/components/ui/badge";
 
-interface NavItem {
-  label: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  adminOnly?: boolean;
-}
+const icons: Record<Section, LucideIcon> = {
+  articles: FileText,
+  destinations: Compass,
+  businesses: Building2,
+  events: Calendar,
+  barangays: MapPin,
+  services: HeartHandshake,
+  media: Image,
+  taxonomy: FolderTree,
+  reviews: CheckSquare,
+  inbox: Inbox,
+  users: Users,
+  logs: Activity,
+  settings: Settings,
+};
 
-const CMS_NAV: NavItem[] = [
-  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Articles & Stories", href: "/admin/articles", icon: FileText },
-  { label: "Tourism Destinations", href: "/admin/destinations", icon: Compass },
-  { label: "Businesses", href: "/admin/businesses", icon: Building2 },
-  { label: "Events", href: "/admin/events", icon: Calendar },
-  { label: "Barangays", href: "/admin/barangays", icon: MapPin },
-  { label: "Community Services", href: "/admin/services", icon: HeartHandshake },
-  { label: "Media Library", href: "/admin/media", icon: ImageIcon },
-  { label: "Categories & Tags", href: "/admin/taxonomy", icon: FolderTree },
-  { label: "Review Queue", href: "/admin/reviews", icon: CheckSquare },
-  { label: "User Management", href: "/admin/users", icon: Users, adminOnly: true },
-  { label: "Activity Logs", href: "/admin/logs", icon: Activity, adminOnly: true },
-  { label: "Website Settings", href: "/admin/settings", icon: Settings, adminOnly: true },
+const groups: [string, Section[]][] = [
+  [
+    "Content",
+    [
+      "articles",
+      "destinations",
+      "businesses",
+      "events",
+      "barangays",
+      "services",
+    ],
+  ],
+  ["Editorial", ["reviews", "media", "taxonomy"]],
+  ["Administration", restricted],
 ];
 
 export function AdminShell({
   user,
   children,
 }: {
-  user: { name?: string | null; email?: string | null; role: UserRole };
+  user: { name: string; email: string; role: UserRole };
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  const path = usePathname();
+  const current = path.split("/")[2];
+  const drawer = useRef<HTMLDialogElement>(null);
+  const admin = user.role === "ADMINISTRATOR";
 
-  const visibleItems = CMS_NAV.filter(
-    (item) => !item.adminOnly || user.role === "ADMINISTRATOR"
+  function item(key?: Section) {
+    const href = key ? "/admin/" + key : "/admin";
+    const Icon = key ? icons[key] : LayoutDashboard;
+    return (
+      <Link
+        key={href}
+        href={href}
+        onClick={() => drawer.current?.close()}
+        aria-current={path === href ? "page" : undefined}
+        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-secondary aria-[current]:bg-surface aria-[current]:text-primary"
+      >
+        <Icon size={17} />
+        {key ? sections[key] : "Dashboard"}
+      </Link>
+    );
+  }
+
+  const sidebar = (
+    <div className="flex h-full flex-col bg-primary text-primary-foreground [--focus-color:var(--surface)]">
+      <div className="flex items-center gap-2 border-b border-white/15 px-5 py-5">
+        <span className="font-editorial text-xl font-semibold">
+          Discover Quezon
+        </span>
+        <span className="rounded bg-white/15 px-1.5 py-1 text-[10px] font-bold">
+          CMS
+        </span>
+        <button
+          aria-label="Close menu"
+          className="ml-auto p-1 lg:hidden"
+          onClick={() => drawer.current?.close()}
+        >
+          <X size={18} />
+        </button>
+      </div>
+      <nav aria-label="CMS" className="flex-1 overflow-y-auto px-3 py-4">
+        {item()}
+        {groups.map(([label, keys]) =>
+          keys === restricted && !admin ? null : (
+            <div key={label}>
+              <p className="mb-1 mt-5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-on-media-accent">
+                {label}
+              </p>
+              {keys.map(item)}
+            </div>
+          ),
+        )}
+      </nav>
+      <div className="flex items-center gap-2 border-t border-white/15 p-4">
+        <div className="min-w-0 flex-1 text-sm">
+          <p className="truncate font-semibold" title={user.email}>
+            {user.name}
+          </p>
+          <p className="text-xs text-on-media-accent">
+            {admin ? "Administrator" : "Editor"}
+          </p>
+        </div>
+        <button
+          title="Sign out"
+          aria-label="Sign out"
+          className="cursor-pointer rounded-lg p-3 hover:bg-secondary"
+          onClick={() => signOut({ redirectTo: "/admin/login" })}
+        >
+          <LogOut size={18} />
+        </button>
+      </div>
+    </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
-        <div className="flex h-16 items-center justify-between border-b border-border px-5">
-          <Link href="/admin" className="font-editorial text-lg font-semibold text-primary">
-            Discover Quezon
-          </Link>
-          <Badge variant="secondary" className="text-[10px]">
-            CMS
-          </Badge>
-        </div>
-
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4" aria-label="CMS Navigation">
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-foreground hover:bg-surface-subtle"
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-border p-4">
-          <div className="mb-3">
-            <p className="truncate text-sm font-medium text-foreground">
-              {user.name ?? "CMS User"}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            <Badge
-              variant={user.role === "ADMINISTRATOR" ? "default" : "heritage"}
-              className="mt-1.5 text-[10px]"
-            >
-              {user.role}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface-subtle"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Public Site
-            </Link>
-            <button
-              type="button"
-              onClick={() => signOut({ callbackUrl: "/admin/login" })}
-              className="inline-flex items-center justify-center rounded-md border border-border p-1.5 text-muted-foreground hover:bg-error-surface hover:text-error cursor-pointer"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+    <div className="flex min-h-dvh">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">
+        {sidebar}
       </aside>
-
-      {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen((p) => !p)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border lg:hidden"
-              aria-label="Toggle CMS menu"
-            >
-              {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-            <span className="text-sm font-semibold text-primary">
-              Editorial &amp; Verification Workspace
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="hidden sm:inline">Role: {user.role}</span>
-            <Link
-              href="/"
-              className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface-subtle"
-            >
-              View Live Site
-            </Link>
-          </div>
+      <dialog
+        ref={drawer}
+        aria-label="Workspace navigation"
+        className="m-0 h-dvh max-h-none w-72 backdrop:bg-black/50"
+      >
+        {sidebar}
+      </dialog>
+      <div className="min-w-0 flex-1">
+        <header className="flex h-16 items-center gap-3 border-b border-border bg-surface px-4 sm:px-8">
+          <button
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            className="p-2 lg:hidden"
+            onClick={() => drawer.current?.showModal()}
+          >
+            <Menu size={20} />
+          </button>
+          <span className="hidden text-sm text-muted-foreground sm:inline">
+            Workspace &nbsp; /
+          </span>
+          <span className="truncate text-sm font-semibold">
+            {isSection(current) ? sections[current] : "Dashboard"}
+          </span>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener"
+            className="ml-auto flex shrink-0 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary-surface"
+          >
+            Public site <ExternalLink size={14} />
+          </Link>
         </header>
-
-        <AnimatePresence initial={false}>
-          {sidebarOpen && (
-            <motion.nav
-              key="cms-mobile-nav"
-              initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="overflow-hidden border-b border-border bg-surface p-3 lg:hidden"
-            >
-              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                {visibleItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={pathname === item.href ? "page" : undefined}
-                      onClick={() => setSidebarOpen(false)}
-                      className={cn(
-                        "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium",
-                        pathname === item.href
-                          ? "bg-primary text-primary-foreground"
-                          : "text-foreground hover:bg-surface-subtle"
-                      )}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            </motion.nav>
-          )}
-        </AnimatePresence>
-
-        <main className="module-motion flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

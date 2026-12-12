@@ -1,213 +1,545 @@
-"use client";
+﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { destinationShowcaseMedia } from "@/data/destination-showcase-media";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  CalendarDays,
+  Camera,
+  Compass,
+  MapPin,
+  MessageCircle,
+  PencilLine,
+  RotateCcw,
+  Sparkles,
+  Store,
+} from "lucide-react";
+import { MAX_PHOTO_BYTES } from "@/config/contact";
+import { answer, topics, type Reply, type Topic } from "@/lib/community-guide";
 
-const SUBMISSION_TYPES = [
-  "Information Correction",
-  "Destination / Coordinate Update",
-  "Local Business Listing",
-  "Event Submission",
-  "General Inquiry",
+const suggestions = [
+  { label: "Where can I visit?", icon: Compass },
+  { label: "Which barangays are in Quezon?", icon: MapPin },
+  { label: "Share an event", icon: CalendarDays },
+  { label: "List my business", icon: Store },
+  { label: "Share a story or photo", icon: Camera },
+  { label: "Suggest a correction", icon: PencilLine },
+];
+
+const fields = [
+  {
+    key: "subject",
+    label: "Subject",
+    prompt: "What’s the title or name of the listing?",
+    min: 3,
+    max: 180,
+  },
+  {
+    key: "message",
+    label: "Details",
+    prompt:
+      "What should we know? Include the barangay and relevant dates if you can.",
+    min: 10,
+    max: 5000,
+  },
+  {
+    key: "sourceReference",
+    label: "Source",
+    prompt:
+      "Do you have a link, source or observation date to help us check the details?",
+    min: 0,
+    max: 500,
+  },
+  {
+    key: "name",
+    label: "Name",
+    prompt: "What name should we use when we reply?",
+    min: 2,
+    max: 120,
+  },
+  {
+    key: "email",
+    label: "Email",
+    prompt: "What email address can the team use to follow up?",
+    min: 3,
+    max: 254,
+  },
 ] as const;
 
-const submissionTypes: Partial<Record<string, (typeof SUBMISSION_TYPES)[number]>> = {
-  business: "Local Business Listing",
-  coordinates: "Destination / Coordinate Update",
-  event: "Event Submission",
+const emptyDraft = {
+  subject: "",
+  message: "",
+  sourceReference: "",
+  name: "",
+  email: "",
 };
+const action =
+  "min-h-11 cursor-pointer rounded-full bg-primary px-5 text-sm font-semibold text-on-media hover:bg-primary-hover disabled:opacity-50";
+const secondary =
+  "min-h-11 cursor-pointer rounded-full border border-border-strong px-4 text-sm font-medium text-primary hover:bg-secondary-surface disabled:opacity-50";
+const bubble =
+  "w-fit max-w-[90%] rounded-2xl rounded-bl-sm bg-secondary-surface px-4 py-3 text-sm leading-relaxed text-primary";
+const userBubble =
+  "ml-auto w-fit max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-sm leading-relaxed text-on-media";
 
-export function ContactForm() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const params = useSearchParams();
-  const [submissionType, setSubmissionType] = useState<string>(
-    submissionTypes[params.get("type") ?? ""] ?? SUBMISSION_TYPES[0],
-  );
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [sourceReference, setSourceReference] = useState("");
-
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [feedback, setFeedback] = useState("");
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setStatus("submitting");
-    setFeedback("");
-
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          submissionType,
-          subject,
-          message,
-          sourceReference,
-        }),
-      });
-
-      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
-
-      if (!res.ok || !data.ok) {
-        setStatus("error");
-        setFeedback(
-          res.status >= 500
-            ? "Your update could not be saved. Please try again later."
-            : data.error ?? "Please check the details and try again."
+function DestinationCards({
+  places,
+}: {
+  places: NonNullable<Reply["destinations"]>;
+}) {
+  return (
+    <ul
+      className={
+        places.length === 1
+          ? "mt-3 max-w-md"
+          : "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3"
+      }
+    >
+      {places.map(({ slug, name, imageUrl }) => {
+        const photo = destinationShowcaseMedia[slug]?.photo;
+        return (
+          <li key={slug}>
+            <Link
+              href={"/explore/" + slug}
+              className="group relative isolate flex aspect-[5/4] min-h-28 items-end overflow-hidden rounded-xl bg-primary p-2.5 text-on-media focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:aspect-[16/9] sm:p-4"
+            >
+              <Image
+                fill
+                src={photo?.src ?? imageUrl ?? "/images/hero-quezon.svg"}
+                alt=""
+                style={{ objectPosition: photo?.position }}
+                className="-z-20 object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+              />
+              <span className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/30 to-transparent" />
+              <span className="text-balance text-sm leading-tight font-semibold sm:text-base">
+                {name}
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="ml-auto hidden size-4 shrink-0 sm:block"
+              />
+            </Link>
+            {photo?.licenseUrl && (
+              <p className="mt-1 text-xs text-secondary">
+                <a href={photo.sourceUrl} className="underline">
+                  {photo.author}
+                </a>
+                {" · "}
+                <a href={photo.licenseUrl} className="underline">
+                  CC BY-SA 4.0
+                </a>{" "}
+                · Cropped
+              </p>
+            )}
+          </li>
         );
+      })}
+    </ul>
+  );
+}
+
+export function ContactAssistant() {
+  const type = useSearchParams().get("type");
+  const initial = type && Object.hasOwn(topics, type) ? (type as Topic) : null;
+  return <Conversation key={initial} initial={initial} />;
+}
+
+function Conversation({ initial }: { initial: Topic | null }) {
+  const [history, setHistory] = useState<{ question: string; reply: Reply }[]>(
+    [],
+  );
+  const [topic, setTopic] = useState(initial);
+  const [step, setStep] = useState(0);
+  const [draft, setDraft] = useState(emptyDraft);
+  const [question, setQuestion] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const log = useRef<HTMLDivElement>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const field = fields[step];
+  const reviewing = topic && step > fields.length;
+  const welcome = !topic && !history.length && !sent;
+
+  useEffect(() => {
+    const panel = log.current;
+    if (!panel) return;
+    const latest = panel.lastElementChild;
+    const reply = history.at(-1)?.reply;
+    if (!topic && (reply?.destinations || reply?.barangays) && latest) {
+      panel.scrollTop +=
+        latest.getBoundingClientRect().top -
+        panel.getBoundingClientRect().top -
+        16;
+    } else {
+      panel.scrollTop = panel.scrollHeight;
+    }
+  }, [history, topic, step, sent, error]);
+
+  function reset() {
+    setHistory([]);
+    setTopic(null);
+    setStep(0);
+    setDraft(emptyDraft);
+    setPhoto(null);
+    setQuestion("");
+    setError("");
+    setSent(false);
+  }
+
+  function ask(text: string) {
+    if (!text.trim()) return;
+    const reply = answer(text);
+    setQuestion("");
+    setSent(false);
+    if (reply.topic) {
+      setTopic(reply.topic);
+      return;
+    }
+    setHistory((previous) => [...previous, { question: text, reply }]);
+  }
+
+  function advance() {
+    if (!topic) return ask(question.trim());
+    if (field && draft[field.key].trim().length < field.min) {
+      setError("Please enter at least " + field.min + " characters.");
+      return;
+    }
+    setError("");
+    setStep(step + 1);
+  }
+
+  async function send() {
+    if (!topic || sending) return;
+    setSending(true);
+    setError("");
+    const body = new FormData();
+    body.set("submissionType", topics[topic]);
+    for (const [key, value] of Object.entries(draft))
+      body.set(key, value.trim());
+    if (photo) body.set("photo", photo);
+    try {
+      const response = await fetch("/api/contact", { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        setError(result.error || "Please check the details and try again.");
         return;
       }
-
-      setStatus("success");
-      setFeedback(
-        data.message ?? "Your submission has been recorded for editorial review."
-      );
-      setName("");
-      setEmail("");
-      setSubject("");
-      setMessage("");
-      setSourceReference("");
+      reset();
+      setSent(true);
     } catch {
-      setStatus("error");
-      setFeedback("Network error while submitting form. Please try again.");
+      setError(
+        "We couldn’t confirm your submission. Check your connection and try again.",
+      );
+    } finally {
+      setSending(false);
     }
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5"
+    <section
+      aria-labelledby="assistant-title"
+      className="flex h-[clamp(36rem,79dvh,49rem)] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-sm"
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-7 sm:py-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-media-accent">
+          <Sparkles size={21} />
+        </span>
         <div>
-          <label
-            htmlFor="contact-name"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
-          >
-            Your Name *
-          </label>
-          <Input
-            id="contact-name"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Juan Dela Cruz"
-          />
+          <h1 id="assistant-title" className="font-semibold text-primary">
+            Discover Quezon Assistant
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Community guide · Rule-based
+          </p>
         </div>
+        <button
+          type="button"
+          disabled={sending}
+          onClick={reset}
+          aria-label="Start over"
+          className="ml-auto flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 text-sm text-secondary"
+        >
+          <RotateCcw size={17} />
+          <span className="hidden sm:inline">Start over</span>
+        </button>
+      </header>
 
-        <div>
-          <label
-            htmlFor="contact-email"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
-          >
-            Email Address *
-          </label>
-          <Input
-            id="contact-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="contact-type"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
-          >
-            Submission Type *
-          </label>
-          <select
-            id="contact-type"
-            value={submissionType}
-            onChange={(e) => setSubmissionType(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-surface px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {SUBMISSION_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
+      <div
+        ref={log}
+        role="log"
+        aria-label="Conversation"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 wrap-anywhere sm:px-8"
+      >
+        {welcome && (
+          <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center text-center">
+            <h2 className="font-editorial text-3xl font-semibold text-primary sm:text-5xl">
+              Maayong adlaw!
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Ask about Quezon, Bukidnon or send a story, photo or correction to
+              the Discover Quezon team.
+            </p>
+            <div className="mt-6 grid gap-2 sm:grid-cols-2 sm:gap-3">
+              {suggestions.map(({ label, icon: Icon }) => (
+                <button
+                  key={label}
+                  onClick={() => ask(label)}
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-2 text-left text-sm font-medium text-primary hover:border-secondary hover:bg-secondary-surface sm:min-h-16"
+                >
+                  <Icon size={19} className="shrink-0 text-secondary" />
+                  {label}
+                  <ArrowUpRight size={16} className="ml-auto shrink-0" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {history.map(({ question, reply }, index) => (
+          <div key={index} className="space-y-3">
+            <p className={userBubble}>{question}</p>
+            <div
+              className={
+                reply.destinations || reply.barangays
+                  ? "rounded-2xl rounded-bl-sm bg-secondary-surface p-3 text-sm leading-relaxed text-primary sm:p-4"
+                  : bubble
+              }
+            >
+              {reply.text}
+              {reply.barangays && (
+                <ul
+                  aria-label="Barangay profiles"
+                  className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
+                >
+                  {reply.barangays.map(({ name, slug }) => (
+                    <li key={slug}>
+                      <Link
+                        href={`/community#barangay-${slug}`}
+                        prefetch={false}
+                        className="flex h-full min-h-11 items-center justify-between gap-1 rounded-lg border border-border bg-surface px-2 py-2 text-sm font-medium hover:border-secondary focus-visible:outline-2 focus-visible:outline-primary sm:px-3"
+                      >
+                        {name}
+                        <ArrowUpRight aria-hidden className="size-4 shrink-0 text-secondary" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {reply.destinations && (
+                <DestinationCards places={reply.destinations} />
+              )}
+              {reply.href && (
+                <Link
+                  className="mt-2 block font-semibold underline"
+                  href={reply.href}
+                >
+                  {reply.link}
+                </Link>
+              )}
+            </div>
+          </div>
+        ))}
+        {sent && (
+          <p className={bubble}>
+            Salamat! Your update is on its way to Discover Quezon. The team can
+            follow up by email.
+          </p>
+        )}
+        {topic && !reviewing && (
+          <>
+            <p className={userBubble}>{topics[topic]}</p>
+            {fields.slice(0, step).map((item) => (
+              <div key={item.key} className="space-y-3">
+                <p className={bubble}>{item.prompt}</p>
+                <p className={userBubble}>{draft[item.key] || "Skipped"}</p>
+              </div>
             ))}
-          </select>
-        </div>
+            <p className={bubble}>
+              {field?.prompt ??
+                "Would you like to include a photo? Only share one you have permission to send."}
+            </p>
+          </>
+        )}
+        {reviewing && (
+          <div className="mx-auto max-w-2xl">
+            <h2 className="font-editorial text-2xl font-semibold text-primary">
+              Review your update
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your details and any attached photo will be emailed to Discover
+              Quezon for review and follow-up.
+            </p>
+            <dl className="mt-4 divide-y divide-border text-sm">
+              <div className="py-2 font-semibold text-primary">
+                <dt className="sr-only">Type</dt>
+                <dd>{topics[topic]}</dd>
+              </div>
+              {fields.map((item) => (
+                <div key={item.key} className="py-2">
+                  <dt className="font-semibold text-secondary">{item.label}</dt>
+                  <dd className="whitespace-pre-wrap">
+                    {draft[item.key] || "Skipped"}
+                  </dd>
+                </div>
+              ))}
+              <div className="py-2">
+                <dt className="font-semibold text-secondary">Photo</dt>
+                <dd>{photo?.name || "None"}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </div>
 
-        <div>
-          <label
-            htmlFor="contact-subject"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
+      <div className="border-t border-border px-4 py-3 sm:px-7 sm:py-4">
+        {error && (
+          <p role="alert" className="mb-2 text-sm text-error">
+            {error}
+          </p>
+        )}
+        {topic && (
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs text-secondary">
+            <button
+              disabled={sending}
+              onClick={() => {
+                setError("");
+                if (step) setStep(step - 1);
+                else reset();
+              }}
+              className="min-h-9 cursor-pointer underline"
+            >
+              {step ? "Back" : "Cancel"}
+            </button>
+            <span>
+              {topics[topic]} · {step + 1} of {fields.length + 2}
+            </span>
+          </div>
+        )}
+        {reviewing ? (
+          <div className="flex justify-end gap-2">
+            <button
+              className={secondary}
+              disabled={sending}
+              onClick={() => {
+                setStep(0);
+                setError("");
+              }}
+            >
+              Edit details
+            </button>
+            <button className={action} disabled={sending} onClick={send}>
+              {sending ? "Sending…" : "Confirm & send"}
+            </button>
+          </div>
+        ) : topic && !field ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="min-w-0 flex-1 text-xs text-secondary">
+              One JPG, PNG or WebP up to 4 MB
+              <input
+                ref={photoInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="mt-2 block w-full file:mr-2 file:cursor-pointer file:rounded-lg file:bg-secondary-surface file:p-2"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  if (
+                    !file.size ||
+                    file.size > MAX_PHOTO_BYTES ||
+                    !["image/jpeg", "image/png", "image/webp"].includes(
+                      file.type,
+                    )
+                  ) {
+                    event.target.value = "";
+                    setPhoto(null);
+                    setError("Choose a JPG, PNG or WebP photo up to 4 MB.");
+                    return;
+                  }
+                  setError("");
+                  setPhoto(file);
+                }}
+              />
+            </label>
+            <button className={action} onClick={advance}>
+              {photo ? "Review" : "Skip photo"}
+            </button>
+            {photo && (
+              <button
+                className="w-full cursor-pointer truncate text-left text-sm underline"
+                onClick={() => {
+                  if (photoInput.current) photoInput.current.value = "";
+                  setPhoto(null);
+                }}
+              >
+                Remove {photo.name}
+              </button>
+            )}
+          </div>
+        ) : (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              advance();
+            }}
+            className="flex items-end gap-2"
           >
-            Subject / Listing Name *
-          </label>
-          <Input
-            id="contact-subject"
-            required
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            placeholder="e.g., San Roque Falls trail update"
-          />
-        </div>
+            {topic && field.key === "message" ? (
+              <textarea
+                aria-label="Details"
+                placeholder="Describe your update…"
+                rows={3}
+                required
+                maxLength={field.max}
+                value={draft.message}
+                onChange={(event) =>
+                  setDraft({ ...draft, message: event.target.value })
+                }
+                className="min-w-0 flex-1 rounded-xl border border-input p-3"
+              />
+            ) : (
+              <input
+                key={topic ? field.key : "question"}
+                type={topic && field.key === "email" ? "email" : "text"}
+                aria-label={topic ? field.label : "Ask the assistant"}
+                placeholder={topic ? field.label : "Ask about Quezon…"}
+                required={!topic || field.min > 0}
+                maxLength={topic ? field.max : 500}
+                value={topic ? draft[field.key] : question}
+                onChange={(event) =>
+                  topic
+                    ? setDraft({ ...draft, [field.key]: event.target.value })
+                    : setQuestion(event.target.value)
+                }
+                className="min-h-12 min-w-0 flex-1 rounded-2xl border border-input px-4"
+              />
+            )}
+            {topic && field.min === 0 && !draft.sourceReference ? (
+              <button className={secondary}>Skip</button>
+            ) : (
+              <button
+                aria-label={topic ? "Continue" : "Ask"}
+                className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-primary text-on-media"
+              >
+                <ArrowUp size={21} />
+              </button>
+            )}
+          </form>
+        )}
+        {!topic && (
+          <button
+            onClick={() => setTopic("inquiry")}
+            className="mx-auto mt-2 flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium text-secondary"
+          >
+            <MessageCircle size={16} />
+            Contact the team
+          </button>
+        )}
       </div>
-
-      <div>
-        <label
-          htmlFor="contact-source"
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
-        >
-          Source Reference (Optional)
-        </label>
-        <Input
-          id="contact-source"
-          value={sourceReference}
-          onChange={(e) => setSourceReference(e.target.value)}
-          placeholder="Link, barangay office note, or on-site observation date"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="contact-message"
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
-        >
-          Details *
-        </label>
-        <Textarea
-          id="contact-message"
-          required
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Share your inquiry, verified details, or correction notes..."
-        />
-      </div>
-
-      {status === "success" && (
-        <div role="status" className="flex items-start gap-2 rounded-md border border-success-border bg-success-surface p-3 text-sm text-success">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {status === "error" && (
-        <div role="alert" className="flex items-start gap-2 rounded-md border border-error-border bg-error-surface p-3 text-sm text-error">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      <Button className="min-h-12 w-full rounded-full" type="submit" disabled={status === "submitting"}>
-        {status === "submitting" ? "Submitting..." : "Send for review"}
-      </Button>
-    </form>
+    </section>
   );
 }
