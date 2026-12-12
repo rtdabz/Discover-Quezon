@@ -74,11 +74,6 @@ export function SiteFooter() {
                   Submit a Correction
                 </Link>
               </li>
-              <li>
-                <Link href="/admin" className="text-on-media-muted/85 hover:text-primary-foreground">
-                  Editorial CMS
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

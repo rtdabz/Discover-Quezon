@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { Menu, X, MapPin, ShieldCheck } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -51,24 +51,6 @@ export function SiteHeader() {
           : "border-border bg-surface-subtle/95 backdrop-blur-sm"
       )}
     >
-      <div className="border-b border-border bg-primary px-4 py-1.5 text-xs text-on-media-muted [--focus-color:var(--on-media)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 truncate">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-on-media-accent" />
-            <span className="truncate">
-              Quezon, Bukidnon, Philippines<span className="hidden sm:inline"> · Independent Community &amp; Tourism Platform</span>
-            </span>
-          </span>
-          <Link
-            href="/admin"
-            className="hidden shrink-0 items-center gap-1 text-on-media-muted/85 transition-colors hover:text-primary-foreground sm:inline-flex"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>CMS Portal</span>
-          </Link>
-        </div>
-      </div>
-
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -184,14 +166,6 @@ export function SiteHeader() {
                   </Link>
                 );
               })}
-              <Link
-                href="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 flex items-center gap-2 rounded-md border border-border px-3 py-2.5 text-sm font-medium text-primary hover:bg-surface-subtle"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                <span>CMS Portal (/admin)</span>
-              </Link>
             </div>
           </motion.nav>
         )}
