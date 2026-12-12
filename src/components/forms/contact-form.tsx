@@ -346,8 +346,8 @@ function Conversation({ initial }: { initial: Topic | null }) {
         ))}
         {sent && (
           <p className={bubble}>
-            Salamat! Your update is on its way to Discover Quezon. The team can
-            follow up by email.
+            Thank you for sharing your update! It’s on its way to the Discover
+            Quezon team for review. They can follow up by email.
           </p>
         )}
         {topic && !reviewing && (
