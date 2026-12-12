@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -77,28 +76,42 @@ export function SiteHeader() {
           aria-label={siteConfig.name}
           className="relative block aspect-[15/7] w-28 shrink-0 rounded-sm sm:w-[7.5rem]"
         >
-          <span className="absolute inset-0 overflow-hidden">
-            {/* Crop the padding around the supplied artwork. */}
-            <Image
-              src="/images/discover-quezon-wordmark.png"
-              alt=""
-              width={1344}
-              height={756}
-              sizes="(min-width: 640px) 183px, 171px"
-              loading="eager"
-              className="absolute top-1/2 left-1/2 h-auto w-[152%] max-w-none -translate-x-1/2 -translate-y-1/2 [filter:url(#discover-quezon-ink)]"
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 150 70"
+            className="block size-full fill-current text-[#143425]"
+          >
+            <text x="1" y="10" fontSize="11" fontWeight="700" letterSpacing="1.8">
+              DISCOVER
+            </text>
+            <text
+              x="34"
+              y="49"
+              className="font-editorial"
+              fontWeight="600"
+              fontSize="44"
+              textLength="115"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              uezon
+            </text>
+            <path
+              fillRule="evenodd"
+              d="M17 18C-5 18-5 49 17 49S39 18 17 18ZM16 21C29 21 31 46 18 46S3 21 16 21Z"
             />
-          </span>
+            <path d="M8 45C12 38 18 41 25 46C51 66 118 39 149 56C115 44 52 72 23 49C16 44 13 42 8 45Z" />
+            <text
+              x="1"
+              y="69"
+              fontSize="10"
+              fontWeight="700"
+              textLength="147"
+              lengthAdjust="spacing"
+            >
+              BUKIDNON, PHILIPPINES
+            </text>
+          </svg>
         </Link>
-        <svg aria-hidden="true" className="absolute size-0">
-          <filter id="discover-quezon-ink" colorInterpolationFilters="sRGB">
-            {/* Keep the dark green lettering and let the pale background fade to transparent. */}
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 .079  0 0 0 0 .2  0 0 0 0 .141  0 -1.36 0 0 1.28"
-            />
-          </filter>
-        </svg>
 
         <nav
           aria-label="Primary navigation"
